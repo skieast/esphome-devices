@@ -6,12 +6,22 @@ substitutions:
   ota_password: !secret wifi_password
   wifi_ssid: !secret wifi_ssid
   wifi_password: !secret wifi_password
-
+  ip_address: "10.0.1.238"
+  dns_ip: !secret dns_ip
+  gateway_ip: !secret gateway_ip
+  netmask:  !secret netmask
+   
 
 esphome:
   name: ${device_name}
   comment: ${comment}
   friendly_name: ${friendly_name}
+# Use 37,38 for UART0. Did not work without this. 20251023
+  on_boot:
+    priority: 800.0
+    then:
+      lambda: |-
+        uart_set_pin(UART_NUM_0, 37, 38, -1, -1);
 
 api:
   # encryption:
@@ -24,14 +34,14 @@ ota:
 
  
 
-wifi:
-  networks:
-    - ssid: ${wifi_ssid}
-      password: ${wifi_password}
-  ap:
-    ssid: ${device_name}
-    password: ${wifi_password}
-  power_save_mode: none
+# wifi:
+#   networks:
+#     - ssid: ${wifi_ssid}
+#       password: ${wifi_password}
+#   ap:
+#     ssid: ${device_name}
+#     password: ${wifi_password}
+#   power_save_mode: none
   
 esp32:
   variant: ESP32P4
@@ -40,19 +50,28 @@ esp32:
   flash_size: 16MB
   framework:
     type: esp-idf
+    version: 5.5.1
     advanced:
       enable_idf_experimental_features: yes
 
+psram:
+  mode: hex
+  speed: 200MHz
 
-# ethernet:
-#   type: IP101
-#   mdio_pin: GPIO52
-#   mdc_pin: GPIO31
-#   clk: 
-#     pin: GPIO50
-#     mode: CLK_EXT_IN
-#     # mode: CLK_OUT
-#   phy_addr: 0
+ethernet:
+  type: IP101
+  mdio_pin: GPIO52
+  mdc_pin: GPIO31
+  power_pin: GPIO51
+  clk: 
+    pin: GPIO50
+    mode: CLK_EXT_IN
+  phy_addr: 1
+  manual_ip:
+    static_ip: $ip_address
+    gateway: ${gateway_ip}
+    subnet: ${netmask}
+    dns1: ${dns_ip}
 
 # Example minimal configuration entry
 usb_uart:
@@ -65,15 +84,17 @@ usb_uart:
         buffer_size: 1024
 
 logger:
-  hardware_uart: USB_SERIAL_JTAG
-  level: DEBUG
+  # hardware_uart: USB_SERIAL_JTAG
+  hardware_uart: UART0
+  level: VERBOSE
   logs:
     lvgl: INFO
     display: INFO
     app: DEBUG
+    ethernet: VERBOSE
 
 external_components:  
-  - source: github://esphome/esphome@2025.7.1
+  - source: github://esphome/esphome@2025.10.2
     components: [i2c]
 
 esp_ldo:
@@ -90,10 +111,6 @@ esp32_hosted:
   d2_pin: 16
   d3_pin: 17
   active_high: true
-
-psram:
-  speed: 200MHz
-
 
 i2c:
   - id: i2c_bus
