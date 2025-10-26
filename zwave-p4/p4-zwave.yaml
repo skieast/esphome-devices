@@ -6,7 +6,7 @@ substitutions:
   ota_password: !secret wifi_password
   wifi_ssid: !secret wifi_ssid
   wifi_password: !secret wifi_password
-  ip_address: "10.0.1.238"
+  ip_address: "10.0.1.241"
   dns_ip: !secret dns_ip
   gateway_ip: !secret gateway_ip
   netmask:  !secret netmask
@@ -50,7 +50,8 @@ esp32:
   flash_size: 16MB
   framework:
     type: esp-idf
-    version: 5.5.1
+    version: recommended
+    # platform_version: 55.03.32
     advanced:
       enable_idf_experimental_features: yes
 
