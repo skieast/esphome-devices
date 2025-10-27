@@ -1,0 +1,125 @@
+substitutions:
+  device_name: "esp32p4zwave"
+  friendly_name: "ESP32 P4 Zwave"
+  comment: "esp32-P4"
+  api_password:  !secret display_api
+  ota_password: !secret wifi_password
+  wifi_ssid: !secret wifi_ssid
+  wifi_password: !secret wifi_password
+  ip_address: "10.0.1.238"
+  dns_ip: !secret dns_ip
+  gateway_ip: !secret gateway_ip
+  netmask:  !secret netmask
+   
+
+esphome:
+  name: ${device_name}
+  comment: ${comment}
+  friendly_name: ${friendly_name}
+  min_version: 2025.10.3 
+# Use 37,38 for UART0. Did not work without this. 20251023
+  on_boot:
+    priority: 800.0
+    then:
+      lambda: |-
+        uart_set_pin(UART_NUM_0, 37, 38, -1, -1);
+
+api:
+  # encryption:
+    # key: ${api_password}
+
+ota:
+  - platform: esphome
+    id: my_ota
+    password: ${ota_password}
+
+ 
+
+# wifi:
+#   networks:
+#     - ssid: ${wifi_ssid}
+#       password: ${wifi_password}
+#   ap:
+#     ssid: ${device_name}
+#     password: ${wifi_password}
+#   power_save_mode: none
+  
+esp32:
+  variant: ESP32P4
+  board: esp32-p4-evboard
+  cpu_frequency: 400MHz
+  flash_size: 16MB
+  framework:
+    type: esp-idf
+    version: recommended
+    advanced:
+      enable_idf_experimental_features: yes
+
+psram:
+  mode: hex
+  speed: 200MHz
+
+ethernet:
+  type: IP101
+  mdio_pin: GPIO52
+  mdc_pin: GPIO31
+  power_pin: GPIO51
+  clk: 
+    pin: GPIO50
+    mode: CLK_EXT_IN
+  phy_addr: 1
+  manual_ip:
+    static_ip: $ip_address
+    gateway: ${gateway_ip}
+    subnet: ${netmask}
+    dns1: ${dns_ip}
+
+# Example minimal configuration entry
+usb_uart:
+  - type: cdc_acm
+    vid: 0
+    pid: 0
+    channels:
+      - id: uch_1
+        baud_rate: 115200
+        buffer_size: 1024
+
+logger:
+  # hardware_uart: USB_SERIAL_JTAG
+  hardware_uart: UART0
+  level: VERBOSE
+  logs:
+    lvgl: INFO
+    display: INFO
+    app: DEBUG
+    ethernet: VERBOSE
+
+external_components:  
+  - source: github://esphome/esphome@2025.10.2
+    components: [i2c]
+
+esp_ldo:
+  - channel: 3
+    voltage: 2.5V
+
+esp32_hosted:
+  variant: ESP32C6
+  reset_pin: 54
+  cmd_pin: 19
+  clk_pin: 18
+  d0_pin: 14
+  d1_pin: 15
+  d2_pin: 16
+  d3_pin: 17
+  active_high: true
+
+i2c:
+  - id: i2c_bus
+    sda: GPIO7  
+    scl: GPIO8  
+    #scan: true
+    frequency: 400kHz 
+
+zwave_proxy:
+
+ 
